@@ -44,7 +44,7 @@ Les données de démonstration sont marquées `is_demo` et restent séparées de
 
 ---
 
-## Pages (39 routes réelles)
+## Pages (44 routes réelles, au-delà des 39 demandées)
 
 **Public (14)** `/` · `/products` · `/search` · `/category/:slug` · `/categories` · `/product/:slug` · `/stores` · `/store/:slug` · `/about` · `/contact` · `/faq` · `/safety` · `/privacy` · `/terms`
 
@@ -52,7 +52,7 @@ Les données de démonstration sont marquées `is_demo` et restent séparées de
 
 **Acheteur (7, authentifié)** `/account` · `/account/profile` · `/account/favorites` · `/account/messages` · `/account/purchases` · `/account/reviews` · `/account/settings`
 
-**Vendeur (8, compte vendeur)** `/seller` · `/seller/listings` · `/seller/listings/new` · `/seller/listings/:id/edit` · `/seller/orders` · `/seller/messages` · `/seller/reviews` · `/seller/stats` · `/seller/settings`
+**Vendeur (9 URLs, compte vendeur)** `/seller` · `/seller/listings` · `/seller/listings/new` · `/seller/listings/:id/edit` · `/seller/orders` · `/seller/messages` · `/seller/reviews` · `/seller/stats` · `/seller/settings`
 
 **Administration (10, rôle admin)** `/admin` · `/admin/users` · `/admin/listings` · `/admin/categories` · `/admin/orders` · `/admin/reviews` · `/admin/reports` · `/admin/messages` · `/admin/settings` · `/admin/logs`
 

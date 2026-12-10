@@ -107,7 +107,7 @@ Toutes les entrées passent par des schémas Zod (`server/lib/validation.ts`) ; 
 
 ```
 web/src/
-  App.tsx              39 routes, gardes (RequireAuth/RequireSeller/RequireAdmin), 404
+  App.tsx              44 routes, gardes (RequireAuth/RequireSeller/RequireAdmin), 404
   main.tsx             providers (i18n → toast → auth → catalog), polices, styles
   components/          Header, Footer, Layout, AccountLayout, AdminLayout, ProductCard,
                        ProductBrowser, Filters, OrderCard, Guards, ui.tsx (design system)
