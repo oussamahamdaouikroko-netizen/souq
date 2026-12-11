@@ -138,7 +138,7 @@ curl -s https://oussamahamdaouikroko-netizen.github.io/souq/demo/catalog.json | 
 
 Sans domaine : utiliser l'URL gratuite `https://souq.<compte>.workers.dev`. Ne pas annoncer `souq.com` comme actif tant que DNS + certificat ne sont pas vérifiés.
 
-**Constat vérifié le 10 décembre 2026 :** `souq.com` et `www.souq.com` résolvent vers `63.32.193.212` et `54.73.65.169` (AWS), pas vers GitHub Pages (`185.199.108–111.153`) ni vers un Worker de ce projet. La page blanche observée sur `souq.com` vient donc de cet hébergement tiers, hors de ce dépôt ; la seule URL réellement servie par ce projet sur GitHub est `https://oussamahamdaouikroko-netizen.github.io/souq/`.
+**Constat vérifié le 10 décembre 2026 :** `souq.com` et `www.souq.com` résolvent vers `63.32.193.212` et `54.73.65.169` (AWS), pas vers GitHub Pages (`185.199.108–111.153`) ni vers un Worker de ce projet. Une requête vers `https://souq.com/` aboutit sur `https://www.amazon.ae/` : le domaine appartient à Amazon (rachat de Souq.com) et redirige vers sa place de marché émiratie. La page blanche observée vient donc de cet hébergement tiers, hors de ce dépôt et hors de notre contrôle ; la seule URL réellement servie par ce projet sur GitHub est `https://oussamahamdaouikroko-netizen.github.io/souq/`.
 
 ## Vérifications post-déploiement
 
