@@ -46,6 +46,7 @@ export const profileSchema = z.object({
   city: optionalText(80),
   wilaya: optionalText(80),
   address: optionalText(200),
+  avatarUrl: z.string().max(1_500_000).optional(),
   locale: z.enum(SUPPORTED_LOCALES).optional(),
 });
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, MapPin, ShieldCheck } from 'lucide-react';
+import { Heart, MapPin, ShieldCheck, ShoppingBag } from 'lucide-react';
 import clsx from 'clsx';
 import { asset } from '../lib/asset';
 import type { Product } from '../lib/api';
@@ -8,12 +8,14 @@ import { api } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { useToast } from '../lib/toast';
+import { useCart } from '../lib/cart';
 import { ConditionBadge } from './ui';
 
 export function ProductCard({ product, className, compact = false }: { product: Product; className?: string; compact?: boolean }) {
   const { formatPrice, formatRelative, t, localizedName } = useI18n();
   const { user } = useAuth();
   const { notify } = useToast();
+  const { add, has } = useCart();
   const navigate = useNavigate();
   const [isFavorite, setFavorite] = useState(product.isFavorite);
   const [busy, setBusy] = useState(false);
@@ -43,6 +45,13 @@ export function ProductCard({ product, className, compact = false }: { product: 
     } finally {
       setBusy(false);
     }
+  };
+
+  const addToCart = (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    add(product.id);
+    notify(has(product.id) ? t('cart.inCart') : t('cart.added'), 'success');
   };
 
   return (
@@ -79,6 +88,17 @@ export function ProductCard({ product, className, compact = false }: { product: 
             <Heart size={15} className={isFavorite ? 'fill-current' : ''} />
           </button>
         </div>
+        {product.status === 'active' && (
+          <button
+            type="button"
+            onClick={addToCart}
+            aria-label={t('cart.add')}
+            title={t('cart.add')}
+            className="absolute bottom-2.5 end-2.5 grid h-9 w-9 place-items-center rounded-full bg-ink/85 text-cream shadow-lift backdrop-blur transition hover:bg-clay"
+          >
+            <ShoppingBag size={16} />
+          </button>
+        )}
         {product.status !== 'active' && (
           <div className="absolute inset-0 grid place-items-center bg-ink/45 backdrop-blur-[1px]">
             <span className="rounded-full bg-cream px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-ink">

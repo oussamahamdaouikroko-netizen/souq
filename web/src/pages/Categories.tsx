@@ -14,6 +14,7 @@ export default function CategoriesPage() {
   return (
     <div className="container-page py-8 md:py-10">
       <Breadcrumbs items={[{ label: t('nav.home'), to: '/' }, { label: t('nav.categories') }]} />
+      <h1 className="sr-only">{t('nav.categories')}</h1>
       <SectionHeader eyebrow={t('nav.browse')} title={t('nav.categories')} subtitle={t('home.featuredCategories')} />
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

@@ -7,6 +7,7 @@ import { useI18n } from './lib/i18n';
 import { usePageMeta } from './lib/seo';
 
 import HomePage from './pages/Home';
+import CartPage from './pages/CartPage';
 import ProductsPage, { SearchPage } from './pages/Products';
 import CategoryPage from './pages/Category';
 import CategoriesPage from './pages/Categories';
@@ -72,6 +73,7 @@ export function App() {
           {/* ---------------------------------------------------- public */}
           <Route index element={<HomePage />} />
           <Route path="products" element={<ProductsPage />} />
+          <Route path="cart" element={<CartPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="category/:slug" element={<CategoryPage />} />
           <Route path="categories" element={<CategoriesPage />} />

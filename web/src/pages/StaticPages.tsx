@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Check, ChevronDown, Clock, Handshake, HeartHandshake, Mail, MapPin, MessageSquareQuote, PackageSearch, Phone, ShieldCheck, Sparkles, Store, Truck, Wallet } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
-import { asset } from '../lib/asset';
+import { asset, STATIC_PREVIEW } from '../lib/asset';
 import { useCatalog } from '../lib/catalog';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
@@ -152,7 +152,7 @@ export function ContactPage() {
       await api.post('/contact', form);
       setSent(true);
       setForm({ name: '', email: '', subject: '', message: '' });
-      notify(t('contact.sent'));
+      notify(t(STATIC_PREVIEW ? 'contact.savedLocal' : 'contact.sent'));
     } catch (error) {
       notify(error instanceof Error ? error.message : t('common.error'), 'error');
     } finally {
@@ -194,7 +194,7 @@ export function ContactPage() {
         </div>
 
         <div className="card p-5 sm:p-6">
-          {sent && <Alert tone="success" className="mb-5">{t('contact.sent')}</Alert>}
+          {sent && <Alert tone="success" className="mb-5">{t(STATIC_PREVIEW ? 'contact.savedLocal' : 'contact.sent')}</Alert>}
           <form onSubmit={submit} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>

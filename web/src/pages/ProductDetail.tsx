@@ -25,6 +25,7 @@ import { api, ApiError, type Product, type Review } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import { asset } from '../lib/asset';
 import { useAuth } from '../lib/auth';
+import { useCart } from '../lib/cart';
 import { useToast } from '../lib/toast';
 import { usePageMeta } from '../lib/seo';
 import { Alert, Avatar, Breadcrumbs, ConditionBadge, EmptyState, FieldError, Modal, PageLoader, Stars } from '../components/ui';
@@ -36,6 +37,7 @@ export default function ProductDetailPage() {
   const { t, formatPrice, formatDate, formatRelative, localizedName, locale } = useI18n();
   const { user, refresh } = useAuth();
   const { notify } = useToast();
+  const { add, has } = useCart();
   const navigate = useNavigate();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -217,6 +219,12 @@ export default function ProductDetailPage() {
     } finally {
       setOrderBusy(false);
     }
+  };
+
+  const addToCart = () => {
+    if (!product) return;
+    add(product.id);
+    notify(has(product.id) ? t('cart.inCart') : t('cart.added'), 'success');
   };
 
   const share = async () => {
@@ -411,6 +419,9 @@ export default function ProductDetailPage() {
               <div className="mt-5 space-y-2">
                 <button type="button" onClick={() => setOrderOpen(true)} disabled={!isAvailable} className="btn btn-primary btn-block btn-lg">
                   <ShoppingBag size={17} /> {t('product.buyNow')}
+                </button>
+                <button type="button" onClick={addToCart} disabled={!isAvailable} className="btn btn-outline btn-block">
+                  <ShoppingBag size={16} /> {t('cart.add')}
                 </button>
                 <button type="button" onClick={() => setMessageOpen(true)} disabled={!isAvailable} className="btn btn-outline btn-block">
                   <MessageCircle size={16} /> {t('product.contactSeller')}

@@ -3,25 +3,27 @@
 ## Commandes
 
 ```bash
-npm test                 # Vitest : API Hono + rendu React (jsdom)
+npm test                 # Vitest : API Hono, couche locale, rendu React (jsdom)
+npm run test:local-ui    # intégration navigateur simulé : app complète sans serveur
 npm run typecheck        # tsc --noEmit
 npm run build            # build Vite de production
 npm run test:e2e:install # télécharge Chromium (nécessite l'accès CDN)
 npm run test:e2e         # Playwright sur le build de production
 ```
 
-## Résultats réellement exécutés (10 décembre 2026)
+## Résultats réellement exécutés (11 décembre 2026)
 
 | Commande | Résultat |
 | --- | --- |
 | `npx tsc --noEmit` | ✅ 0 erreur |
-| `npm run build` | ✅ 1 635 modules, bundle JS ~542 kB (dont React 166 kB, icônes 42 kB), CSS 77 kB |
-| `npm test` | ✅ **54 tests / 6 fichiers** |
+| `VITE_BASE=/souq/ npm run build:pages` | ✅ bundle principal ~454 kB (gzip 115 kB), React 166 kB, icônes 43 kB, CSS 78 kB, snapshot local 262 kB |
+| `npm test` | ✅ **63 tests / 8 fichiers** |
+| `npm run test:local-ui` | ✅ **5 tests** (app complète en mode local) |
 | `npx vitest run tests/api.*.test.ts` | ✅ 37 tests API |
 | `npx vitest run tests/ui.smoke.test.tsx` | ✅ 17 tests de rendu |
 | Playwright | ⚠️ spécifications écrites, **non exécutées** : le téléchargement de Chromium est bloqué dans cet environnement (`playwright install` échoue sur le CDN). Aucun navigateur système n'est disponible. |
 
-Durée de la suite Vitest : ~8 s. Les tests utilisent une base SQLite temporaire créée par test, migrée depuis `migrations/0001_schema.sql`, et les vraies routes Hono (`app.request`) — aucun mock de la couche base.
+Durée de la suite Vitest : ~10 s (+ ~4 s pour `test:local-ui`). Les tests API utilisent une base SQLite temporaire créée par test, migrée depuis `migrations/0001_schema.sql`, et les vraies routes Hono (`app.request`) — aucun mock de la couche base. Les tests locaux utilisent `fake-indexeddb` et le vrai snapshot `web/public/demo/local-seed.json`.
 
 ### Couverture par fichier
 
@@ -34,6 +36,10 @@ Durée de la suite Vitest : ~8 s. Les tests utilisent une base SQLite temporaire
 **`tests/api.orders.test.ts` (5)** — cycle complet pending → confirmed → shipped → completed, transitions interdites 403, paiement `paid` à la complétion ; annulation et relistage ; avis uniquement après complétion, doublon 409, réponse vendeur unique, acheteur ne peut pas répondre ; achat de sa propre annonce 400, article déjà vendu 409 ; isolation des commandes 403.
 
 **`tests/api.admin.test.ts` (11)** — RBAC 401/403/200 ; liste utilisateurs sans hash ; auto-suspension/auto-rétrogradation 400 ; suspension → sessions révoquées + login 403 ; modération d'annonce (feature, pause, retrait) + notification vendeur ; résolution de signalement + notification ; masquage d'avis + recalcul ; catégories (création, sous-catégorie, suppression bloquée 409, renommage) ; paramètres et exposition publique ; boîte de réception contact (new → read → archived) ; journal d'audit (actions et admin) ; liste des commandes + correction admin → remboursement.
+
+**`tests/web.local-api.test.ts` (7)** — amorçage IndexedDB depuis le snapshot ; catalogue, recherche, catégories, boutiques ; connexion des comptes de démo ; inscription + profil + reconnexion ; création/édition/suppression d'annonce avec upload `FileReader` ; favoris, conversation, commande, transitions vendeur, avis ; modération et réglages admin ; refus réels (401/403/404) sans faux succès.
+
+**`tests/web.local-ui.e2e.tsx` (5)** — rendu de l'application complète avec la couche locale : catalogue sans aucun appel réseau, page catégorie, connexion démo, inscription persistée après rechargement, panier → commande réelle enregistrée et panier vidé. `vitest.local.config.ts` injecte `VITE_LOCAL_MODE=1`.
 
 **`tests/ui.smoke.test.tsx` (17)** — accueil (héro, catégories), catalogue + état vide, login + comptes de démo, inscription, pages À propos/FAQ/Confidentialité/CGU, 404, redirection des visiteurs anonymes, tableau de bord acheteur, refus d'accès admin pour un acheteur, tableau de bord admin, détail produit, page catégorie, **rendu de toutes les pages acheteur (5), vendeur (7), admin (10) et marketing (6) sans page 404 ni exception**, avec un `fetch` simulé par fixtures.
 
@@ -78,4 +84,5 @@ npm run test:e2e
 - Envoi d'e-mails.
 - Accessibilité automatisée (axe) et tests visuels de régression.
 - Charge/performance (k6, Artillery).
+- Persistance multi-appareils de la démo Pages : par conception, IndexedDB est local au navigateur.
 - Les tests E2E navigateur, faute de navigateur disponible ici.

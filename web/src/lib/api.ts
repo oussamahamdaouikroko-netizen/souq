@@ -1,7 +1,7 @@
 /** Typed fetch client for the SOUQ API. */
 
 import { STATIC_PREVIEW, rewriteMediaUrls } from './asset';
-import { demoGet } from './demo-api';
+import { localRequest } from './local/api';
 
 export { ApiError } from './api-error';
 import { ApiError } from './api-error';
@@ -42,14 +42,12 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
       init.body = JSON.stringify(body);
     }
   }
+  if (STATIC_PREVIEW) {
+    // GitHub Pages build: every route is served by the IndexedDB demo backend.
+    return localRequest<T>(method, path, query ?? {}, body);
+  }
+  const target = withQuery(withBase(path), query);
   let response: Response;
-  if (STATIC_PREVIEW && method !== 'GET') {
-    throw new ApiError(503, 'Aperçu statique : cette action nécessite l’API SOUQ (non déployée sur GitHub Pages).');
-  }
-  let target = withQuery(withBase(path), query);
-  if (STATIC_PREVIEW && method === 'GET') {
-    return demoGet<T>(path, query ?? {});
-  }
   try {
     response = await fetch(target, init);
   } catch {

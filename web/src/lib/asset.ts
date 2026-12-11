@@ -39,9 +39,9 @@ export function rewriteMediaUrls<T>(value: T): T {
 
 /**
  * True for the static GitHub Pages build without a configured API origin.
- * The UI then reads a read-only snapshot and labels itself as a demo.
+ * Requests are then served by the in-browser local layer (IndexedDB) and the
+ * UI labels itself as a local demo.
  */
 export const STATIC_PREVIEW: boolean =
-  import.meta.env.PROD &&
-  !RAW_API_ORIGIN &&
-  import.meta.env.BASE_URL !== '/';
+  import.meta.env.VITE_LOCAL_MODE === '1' ||
+  (import.meta.env.PROD && !RAW_API_ORIGIN && import.meta.env.BASE_URL !== '/');

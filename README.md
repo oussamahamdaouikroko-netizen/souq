@@ -108,9 +108,9 @@ wrangler.toml      déploiement Cloudflare (Workers + D1 + R2 + assets)
 
 ---
 
-## Aperçu en ligne (GitHub Pages)
+## Démo en ligne (GitHub Pages)
 
-**Aperçu en ligne : https://oussamahamdaouikroko-netizen.github.io/souq/** — il publie un **aperçu statique en lecture seule** du catalogue de démonstration (build Vite, workflow `.github/workflows/pages.yml`). Les comptes, la messagerie, les commandes et la publication nécessitent l'API Hono + D1 et ne fonctionnent pas sur Pages : voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#aperçu-github-pages-statique-sans-api). Pour l'application complète, déployer le Worker Cloudflare.
+**Démo : https://oussamahamdaouikroko-netizen.github.io/souq/** — c'est une **démo locale complète** : GitHub Pages ne sert que des fichiers statiques, donc les données (comptes, annonces, favoris, messages, commandes, avis, panier) sont persistées dans **IndexedDB / localStorage de votre navigateur**. Inscription, connexion, publication d'annonce avec photos, messagerie, commandes et administration fonctionnent réellement, mais uniquement dans ce navigateur : aucun e-mail n'est envoyé, aucun paiement n'est traité, et vider les données du site remet la démo à zéro. La bannière en haut du site et [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#démo-locale-sur-github-pages-sans-serveur) détaillent ces limites. Pour un vrai backend multi-utilisateurs, déployer le Worker Cloudflare.
 
 ## Déploiement
 

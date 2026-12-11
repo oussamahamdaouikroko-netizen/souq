@@ -23,7 +23,8 @@
     "test:e2e:install": "playwright install chromium",
     "db:export": "tsx scripts/export-seed.ts",
     "build:pages": "vite build && node -e \"require('node:fs').copyFileSync('web/dist/index.html','web/dist/404.html')\"",
-    "demo:export": "tsx scripts/export-demo.ts"
+    "local:seed": "tsx scripts/export-local-seed.ts",
+    "test:local-ui": "vitest run --config vitest.local.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/cairo": "^5.1.1",
@@ -48,6 +49,7 @@
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.2",
+    "fake-indexeddb": "^6.2.9",
     "jsdom": "^25.0.1",
     "sharp": "^0.33.5",
     "tailwindcss": "^4.0.0",

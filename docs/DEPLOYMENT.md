@@ -3,7 +3,8 @@
 ## État actuel
 
 - Le code, `wrangler.toml`, les migrations et le build sont prêts.
-- **Aucun déploiement n'a été effectué** : cet environnement ne dispose pas d'identifiants Cloudflare (`wrangler login` impossible sans interaction). Aucun identifiant ne doit être demandé ou stocké dans le dépôt.
+- **Le Worker Cloudflare n'a pas été déployé** : cet environnement ne dispose pas d'identifiants Cloudflare (`wrangler login` impossible sans interaction). Aucun identifiant ne doit être demandé ou stocké dans le dépôt.
+- GitHub Pages héberge en revanche une **démo locale autonome** (voir plus bas).
 - Le domaine `souq.com` n'est **pas** connecté.
 
 ## Architecture déployée
@@ -87,43 +88,60 @@ Aucun secret applicatif n'est requis : les sessions sont des jetons aléatoires 
 | `APP_ORIGIN` | URLs absolues du sitemap | URL finale |
 | `SESSION_DAYS` | durée de session | `30` |
 
-## Aperçu GitHub Pages (statique, sans API)
+## Démo locale sur GitHub Pages (sans serveur)
 
-Le dépôt publie automatiquement une **vitrine statique** sur GitHub Pages via `.github/workflows/pages.yml` :
+Le dépôt publie une **démo locale complète** sur GitHub Pages via `.github/workflows/pages.yml` :
 
 ```text
 https://oussamahamdaouikroko-netizen.github.io/souq/
 ```
 
-Ce que fait le workflow, à chaque push sur `main` (ou manuellement depuis l'onglet Actions) :
+GitHub Pages ne sert que des fichiers statiques. Le site embarque donc une couche de données
+qui s'exécute **dans le navigateur** :
 
-1. `npm ci`, migrations et seed SQLite → base de démonstration ;
-2. démarrage de l'API locale et export du catalogue public dans `web/public/demo/catalog.json` (`npm run demo:export`) ;
-3. build Vite avec `base=/souq/` et copie de `index.html` en `404.html` (fallback SPA) ;
-4. upload de l'artefact puis déploiement Pages (`actions/deploy-pages`).
+- `web/public/demo/local-seed.json` — instantané des annonces, boutiques, comptes de démonstration, avis et réglages (généré depuis SQLite) ;
+- `web/src/lib/local/db.ts` — IndexedDB (`souq-local`), avec repli en mémoire si IndexedDB est indisponible ;
+- `web/src/lib/local/auth.ts` — PBKDF2-SHA-256 (120 000 itérations) + session `localStorage` de 30 jours ;
+- `web/src/lib/local/api.ts` — émule les routes de l'API Hono avec les mêmes codes HTTP et les mêmes messages ;
+- `web/src/lib/cart.tsx` — panier persistant (`localStorage`), une commande par pièce unique.
 
-Le build GitHub Pages est **en lecture seule et volontairement limité** :
+Ce qui fonctionne réellement dans la démo Pages : inscription/connexion, édition de profil, favoris,
+messagerie, commandes (suivi de statut côté vendeur), avis, publication/modification d'annonces avec
+upload d'images (stockées en `data:` URL dans IndexedDB), panier, tableaux de bord vendeur et
+administration (modération, catégories, réglages, journaux), réinitialisation de mot de passe locale.
 
-- les GET publics (`/products`, `/categories`, `/stores`, `/marketplace/stats`, détail d'annonce, avis) sont servis depuis l'instantané JSON ; la bannière du site indique clairement qu'il s'agit d'un aperçu de démonstration ;
-- **inscription, connexion, messagerie, commandes, favoris, publication et administration ne fonctionnent pas** : ils exigent l'API Hono + D1, que GitHub Pages ne peut pas exécuter. Toute écriture renvoie un message explicite au lieu d'échouer silencieusement ;
-- pour une version complète, déployer le Worker Cloudflare (section précédente) puis reconstruire le site avec `VITE_API_BASE_URL=https://<worker>.workers.dev` si l'on veut séparer frontend et API (CORS et cookies cross-site à configurer), ou servir le build depuis le Worker (recommandé, même origine).
+Limites assumées, signalées dans l'interface via la bannière « démo locale » et le pied de page :
 
-Regénérer l'instantané en local :
+- les données restent **dans ce navigateur** : rien n'est partagé entre appareils et vider les données du site efface tout ;
+- aucun e-mail n'est envoyé (le lien de réinitialisation est affiché directement) ;
+- aucun paiement n'est traité (paiement à la livraison / virement convenu avec le vendeur) ;
+- pas de vérification d'identité ni de modération humaine.
+
+Le bouton « Réinitialiser la démo » de la bannière recharge l'instantané d'origine.
+
+### Régénérer l'instantané
 
 ```bash
 npm run db:migrate && npm run db:seed
-NODE_ENV=production PORT=8787 npm start   # terminal 1
-npm run demo:export                        # terminal 2 → web/public/demo/catalog.json
+npm run local:seed                  # → web/public/demo/local-seed.json
 VITE_BASE=/souq/ npm run build:pages
 ```
 
-Vérifications après déploiement :
+Le workflow fait ces étapes à chaque push sur `main` (ou manuellement depuis l'onglet Actions).
+`build:pages` copie `index.html` en `404.html` pour le fallback SPA et n'injecte aucune API :
+`VITE_LOCAL_MODE=1` force la démo locale en développement, et en production tout build dont la base
+n'est pas `/` sans `VITE_API_BASE_URL` bascule automatiquement sur la couche locale.
+
+### Vérifications après déploiement
 
 ```bash
-curl -I https://oussamahamdaouikroko-netizen.github.io/souq/            # 200
-curl -I https://oussamahamdaouikroko-netizen.github.io/souq/products    # 404 + 404.html (SPA)
-curl -s https://oussamahamdaouikroko-netizen.github.io/souq/demo/catalog.json | head -c 120
+curl -I https://oussamahamdaouikroko-netizen.github.io/souq/                     # 200
+curl -I https://oussamahamdaouikroko-netizen.github.io/souq/products              # 404 + 404.html (SPA)
+curl -s https://oussamahamdaouikroko-netizen.github.io/souq/demo/local-seed.json | head -c 120
 ```
+
+Pour la version complète multi-utilisateurs, déployer le Worker Cloudflare (section précédente) :
+le même build, servi à la racine avec l'API `/api`, utilise alors le backend réel.
 
 ## Domaine `souq.com`
 
