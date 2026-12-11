@@ -17,8 +17,8 @@ npm run test:e2e         # Playwright sur le build de production
 | --- | --- |
 | `npx tsc --noEmit` | ✅ 0 erreur |
 | `VITE_BASE=/souq/ npm run build:pages` | ✅ bundle principal ~454 kB (gzip 115 kB), React 166 kB, icônes 43 kB, CSS 78 kB, snapshot local 262 kB |
-| `npm test` | ✅ **63 tests / 8 fichiers** |
-| `npm run test:local-ui` | ✅ **5 tests** (app complète en mode local) |
+| `npm test` | ✅ **65 tests / 8 fichiers** |
+| `npm run test:local-ui` | ✅ **7 tests** (app complète en mode local, base `/souq/`) |
 | `npx vitest run tests/api.*.test.ts` | ✅ 37 tests API |
 | `npx vitest run tests/ui.smoke.test.tsx` | ✅ 17 tests de rendu |
 | Playwright | ⚠️ spécifications écrites, **non exécutées** : le téléchargement de Chromium est bloqué dans cet environnement (`playwright install` échoue sur le CDN). Aucun navigateur système n'est disponible. |
@@ -37,9 +37,9 @@ Durée de la suite Vitest : ~10 s (+ ~4 s pour `test:local-ui`). Les tests API u
 
 **`tests/api.admin.test.ts` (11)** — RBAC 401/403/200 ; liste utilisateurs sans hash ; auto-suspension/auto-rétrogradation 400 ; suspension → sessions révoquées + login 403 ; modération d'annonce (feature, pause, retrait) + notification vendeur ; résolution de signalement + notification ; masquage d'avis + recalcul ; catégories (création, sous-catégorie, suppression bloquée 409, renommage) ; paramètres et exposition publique ; boîte de réception contact (new → read → archived) ; journal d'audit (actions et admin) ; liste des commandes + correction admin → remboursement.
 
-**`tests/web.local-api.test.ts` (7)** — amorçage IndexedDB depuis le snapshot ; catalogue, recherche, catégories, boutiques ; connexion des comptes de démo ; inscription + profil + reconnexion ; création/édition/suppression d'annonce avec upload `FileReader` ; favoris, conversation, commande, transitions vendeur, avis ; modération et réglages admin ; refus réels (401/403/404) sans faux succès.
+**`tests/web.local-api.test.ts` (9)** — amorçage IndexedDB depuis le snapshot ; catalogue, recherche, catégories, boutiques ; connexion des comptes de démo ; inscription + profil + reconnexion ; création/édition/suppression d'annonce avec upload `FileReader` ; favoris, conversation, commande, transitions vendeur, avis ; modération et réglages admin ; refus réels (401/403/404) sans faux succès.
 
-**`tests/web.local-ui.e2e.tsx` (5)** — rendu de l'application complète avec la couche locale : catalogue sans aucun appel réseau, page catégorie, connexion démo, inscription persistée après rechargement, panier → commande réelle enregistrée et panier vidé. `vitest.local.config.ts` injecte `VITE_LOCAL_MODE=1`.
+**`tests/web.local-ui.e2e.tsx` (7)** — rendu de l'application complète avec la couche locale : catalogue sans aucun appel réseau, pages publiques et espace acheteur, connexion démo, inscription persistée après rechargement, panier → commande réelle enregistrée et panier vidé, tous les tableaux de bord vendeur et admin. `vitest.local.config.ts` injecte `VITE_LOCAL_MODE=1`.
 
 **`tests/ui.smoke.test.tsx` (17)** — accueil (héro, catégories), catalogue + état vide, login + comptes de démo, inscription, pages À propos/FAQ/Confidentialité/CGU, 404, redirection des visiteurs anonymes, tableau de bord acheteur, refus d'accès admin pour un acheteur, tableau de bord admin, détail produit, page catégorie, **rendu de toutes les pages acheteur (5), vendeur (7), admin (10) et marketing (6) sans page 404 ni exception**, avec un `fetch` simulé par fixtures.
 
