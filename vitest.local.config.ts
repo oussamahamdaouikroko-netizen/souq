@@ -6,6 +6,8 @@ import { defineConfig } from 'vitest/config';
  * with no API server and no network access.
  */
 export default defineConfig({
+  // Reproduce the GitHub Pages project-site subpath.
+  base: '/souq/',
   test: {
     include: ['tests/web.local-ui.e2e.tsx'],
     environment: 'jsdom',

@@ -107,6 +107,8 @@ describe('local-first app on the static build', () => {
     renderAt('/products');
     expect(await screen.findByText('Paire de chandeliers en laiton', {}, { timeout: 20_000 })).toBeTruthy();
     expect(screen.getByRole('heading', { name: /Annonces/i })).toBeTruthy();
+    const image = document.querySelector('img[src*="/media/products/"]') as HTMLImageElement | null;
+    expect(image?.getAttribute('src')).toMatch(/^\/souq\/media\/products\//);
     expect(screen.queryByText(/requires the SOUQ API|nécessite l’API SOUQ/i)).toBeNull();
   }, 30_000);
 
