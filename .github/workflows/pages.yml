@@ -2,7 +2,9 @@ name: Deploy SOUQ preview to GitHub Pages
 
 on:
   push:
-    branches: [arena/fa282373-souq, main]
+    # Pages deployments are restricted to the default branch by the
+    # github-pages environment policy; feature branches use workflow_dispatch.
+    branches: [main]
     paths:
       - 'web/**'
       - 'server/**'
