@@ -1,0 +1,40 @@
+# SOUQ.COM — single Cloudflare Worker serving the API and the built React app.
+#
+# First deployment (requires a Cloudflare account, free plan is enough):
+#   npx wrangler login
+#   npx wrangler d1 create souq-db          # copy database_id below
+#   npx wrangler r2 bucket create souq-media
+#   npm run build
+#   npx wrangler d1 migrations apply souq-db --remote
+#   npx wrangler deploy
+#
+# Then set APP_ORIGIN to the final URL (workers.dev subdomain or custom domain).
+
+name = "souq"
+main = "server/worker.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = "./web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "souq-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "souq-media"
+
+[triggers]
+crons = ["0 3 * * *"]
+
+[vars]
+ENVIRONMENT = "production"
+APP_ORIGIN = "https://souq.example.workers.dev"
+SESSION_DAYS = "30"

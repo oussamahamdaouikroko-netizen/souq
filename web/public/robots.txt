@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /account/
+Disallow: /seller/
+Disallow: /admin/
+Sitemap: https://souq.com/sitemap.xml
