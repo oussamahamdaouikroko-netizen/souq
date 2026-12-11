@@ -6,6 +6,7 @@ import { useI18n } from '../lib/i18n';
 import { useCatalog } from '../lib/catalog';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
+import { STATIC_PREVIEW } from '../lib/asset';
 
 export function Footer() {
   const { t, localizedName } = useI18n();
@@ -20,7 +21,7 @@ export function Footer() {
     setBusy(true);
     try {
       await api.post('/newsletter', { email, source: 'footer' });
-      notify(t('footer.subscribed'));
+      notify(t(STATIC_PREVIEW ? 'footer.subscribedLocal' : 'footer.subscribed'));
       setEmail('');
     } catch (error) {
       notify(error instanceof Error ? error.message : t('common.error'), 'error');
@@ -118,6 +119,7 @@ export function Footer() {
       <div className="border-t border-cream/10 py-4">
         <div className="container-page flex flex-wrap items-center justify-between gap-3 text-[11px] text-cream/40">
           <p>{t('footer.copyright', { year: new Date().getFullYear() })}</p>
+          {STATIC_PREVIEW && <p className="w-full text-[10px] leading-relaxed text-cream/35">{t('footer.localNote')}</p>}
           <p className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-olive" />
             {settings.support_email ? String(settings.support_email) : 'support@souq.dz'} · {settings.support_phone ? String(settings.support_phone) : '+213 21 00 00 00'}

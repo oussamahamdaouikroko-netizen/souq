@@ -1,25 +1,36 @@
 import { useState } from 'react';
-import { Info, X } from 'lucide-react';
+import { Info, RotateCcw, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 import { STATIC_PREVIEW } from '../lib/asset';
+import { resetLocalDatabase } from '../lib/local/db';
+import { clearSession } from '../lib/local/auth';
 
-const STORAGE_KEY = 'souq_static_preview_dismissed';
+const STORAGE_KEY = 'souq_local_demo_dismissed';
 
 const COPY = {
   fr: {
-    title: 'Aperçu statique sur GitHub Pages',
-    body: 'Catalogue de démonstration en lecture seule. Les comptes, la messagerie, les commandes et la publication d’annonces nécessitent l’API SOUQ, qui n’est pas déployée ici.',
-    link: 'Voir le guide de déploiement',
+    title: 'Démo locale dans votre navigateur',
+    body: 'Comptes, annonces, favoris, messages et commandes sont enregistrés dans IndexedDB sur cet appareil. Aucune donnée n’est envoyée à un serveur : l’authentification est une démo, sans e-mail ni paiement réel.',
+    link: 'Guide de déploiement',
+    reset: 'Réinitialiser les données',
+    close: 'Fermer la bannière',
+    confirm: 'Effacer toutes les données locales (comptes, annonces, commandes) et recharger la démo ?',
   },
   ar: {
-    title: 'معاينة ثابتة على GitHub Pages',
-    body: 'كتالوج تجريبي للقراءة فقط. الحسابات والرسائل والطلبات ونشر الإعلانات تتطلب واجهة SOUQ البرمجية، وهي غير منشورة هنا.',
+    title: 'نسخة تجريبية محلية في متصفحك',
+    body: 'تُحفظ الحسابات والإعلانات والمفضلة والرسائل والطلبات في IndexedDB على هذا الجهاز. لا تُرسل أي بيانات إلى خادم: المصادقة تجريبية، دون بريد أو دفع حقيقي.',
     link: 'دليل النشر',
+    reset: 'إعادة تعيين البيانات',
+    close: 'إغلاق الشريط',
+    confirm: 'حذف جميع البيانات المحلية (الحسابات، الإعلانات، الطلبات) وإعادة تحميل النسخة التجريبية؟',
   },
   en: {
-    title: 'Static preview on GitHub Pages',
-    body: 'Read-only demo catalogue. Accounts, messaging, orders and listing creation require the SOUQ API, which is not deployed here.',
+    title: 'Local demo in your browser',
+    body: 'Accounts, listings, favourites, messages and orders are stored in IndexedDB on this device. Nothing is sent to a server: authentication is a demo, with no email delivery or real payment.',
     link: 'Deployment guide',
+    reset: 'Reset local data',
+    close: 'Close banner',
+    confirm: 'Erase all local data (accounts, listings, orders) and reload the demo?',
   },
 } as const;
 
@@ -45,6 +56,13 @@ export function StaticPreviewBanner() {
     }
   };
 
+  const reset = async () => {
+    if (!window.confirm(copy.confirm)) return;
+    await resetLocalDatabase();
+    clearSession();
+    window.location.reload();
+  };
+
   return (
     <div className="bg-ink text-cream">
       <div className="container-page flex items-start gap-3 py-2.5 text-xs leading-relaxed sm:items-center">
@@ -60,7 +78,14 @@ export function StaticPreviewBanner() {
             {copy.link}
           </a>
         </p>
-        <button type="button" onClick={dismiss} aria-label="Fermer" className="rounded p-1 hover:bg-cream/10">
+        <button
+          type="button"
+          onClick={reset}
+          className="flex shrink-0 items-center gap-1 rounded border border-cream/20 px-2 py-1 text-[10px] font-semibold hover:bg-cream/10"
+        >
+          <RotateCcw size={11} /> <span className="hidden sm:inline">{copy.reset}</span>
+        </button>
+        <button type="button" onClick={dismiss} aria-label={copy.close} className="rounded p-1 hover:bg-cream/10">
           <X size={14} />
         </button>
       </div>

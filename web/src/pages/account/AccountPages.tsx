@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   Bell,
+  Camera,
   CheckCheck,
   Heart,
   Loader2,
@@ -28,6 +29,7 @@ import { Alert, Avatar, EmptyState, FieldError, PageLoader, StatCard, Stars } fr
 import { OrderCard, OrderStatusBadge, ReviewModal } from '../../components/OrderCard';
 import { WILAYAS } from '../../../../shared/constants';
 import { usePageMeta } from '../../lib/seo';
+import { compressImage } from '../../lib/image';
 
 /* ------------------------------------------------------------------ dashboard */
 
@@ -182,6 +184,8 @@ export function ProfilePage() {
     wilaya: user?.profile?.wilaya ?? '',
     address: user?.profile?.address ?? '',
   });
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl ?? '');
+  const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   usePageMeta({ title: t('account.profile') });
@@ -196,15 +200,36 @@ export function ProfilePage() {
         wilaya: user.profile?.wilaya ?? '',
         address: user.profile?.address ?? '',
       });
+      setAvatarUrl(user.avatarUrl ?? '');
     }
   }, [user?.id]);
+
+  const uploadAvatar = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const prepared = await compressImage(file, 600);
+      const body = new FormData();
+      body.append('file', prepared);
+      const { url } = await api.post<{ url: string }>('/uploads', body);
+      setAvatarUrl(url);
+      notify(t('common.saved'));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('common.error'));
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      await api.patch('/auth/me', { ...form, locale });
+      await api.patch('/auth/me', { ...form, avatarUrl, locale });
       await refresh();
       notify(t('account.profileSaved'));
     } catch (err) {
@@ -218,11 +243,23 @@ export function ProfilePage() {
     <AccountLayout area="buyer" title={t('account.profile')} subtitle={t('account.dashboardSub')}>
       <div className="card p-5 sm:p-6">
         <div className="mb-5 flex items-center gap-4">
-          <Avatar name={user?.fullName ?? 'S'} src={user?.avatarUrl} size={58} />
+          <Avatar name={form.fullName || user?.fullName || 'S'} src={avatarUrl || user?.avatarUrl} size={58} />
           <div>
             <p className="font-display text-lg text-ink">{user?.fullName}</p>
             <p className="text-xs text-muted">{user?.email}</p>
-            <p className="mt-1 text-[10px] text-muted">{t('account.avatarNote')}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <label htmlFor="profile-avatar" className="btn btn-outline btn-sm cursor-pointer">
+                {uploading ? <Loader2 size={13} className="animate-spin" /> : <Camera size={13} />}
+                {uploading ? t('account.uploading') : t('account.changePhoto')}
+              </label>
+              <input id="profile-avatar" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={uploadAvatar} disabled={uploading} />
+              {avatarUrl && (
+                <button type="button" onClick={() => setAvatarUrl('')} className="btn btn-ghost btn-sm text-clay">
+                  <Trash2 size={13} /> {t('account.removePhoto')}
+                </button>
+              )}
+            </div>
+            <p className="mt-1.5 text-[10px] text-muted">{t('account.avatarNote')}</p>
           </div>
         </div>
         <form onSubmit={submit} className="space-y-4">

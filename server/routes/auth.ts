@@ -252,7 +252,7 @@ authRoutes.patch('/me', async (c) => {
   const data = profileSchema.parse(await c.req.json());
   await db
     .prepare(
-      `UPDATE user_profiles SET full_name = ?, phone = ?, bio = ?, city = ?, wilaya = ?, address = ?, locale = COALESCE(?, locale), updated_at = ?
+      `UPDATE user_profiles SET full_name = ?, phone = ?, bio = ?, city = ?, wilaya = ?, address = ?, avatar_url = COALESCE(?, avatar_url), locale = COALESCE(?, locale), updated_at = ?
        WHERE user_id = ?`,
     )
     .bind(
@@ -262,6 +262,7 @@ authRoutes.patch('/me', async (c) => {
       data.city ?? null,
       data.wilaya ?? null,
       data.address ?? null,
+      data.avatarUrl ?? null,
       data.locale ?? null,
       nowIso(),
       user.id,

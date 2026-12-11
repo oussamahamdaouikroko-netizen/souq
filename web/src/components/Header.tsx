@@ -12,6 +12,7 @@ import {
   Plus,
   Search,
   ShieldCheck,
+  ShoppingBag,
   Store,
   User,
   X,
@@ -25,6 +26,7 @@ import { useAuth } from '../lib/auth';
 import { useI18n, localeLabels } from '../lib/i18n';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
+import { useCart } from '../lib/cart';
 import type { Locale } from '../../../shared/constants';
 
 interface Suggestion {
@@ -39,6 +41,7 @@ export function Header() {
   const { user, logout } = useAuth();
   const { t, locale, setLocale, localizedName, formatPrice } = useI18n();
   const { notify } = useToast();
+  const { count: cartCount } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -111,7 +114,7 @@ export function Header() {
   const navItems = [
     { to: '/products', label: t('nav.products') },
     { to: '/categories', label: t('nav.categories') },
-    { to: '/sellers', label: t('nav.sellers') },
+    { to: '/stores', label: t('nav.sellers') },
     { to: '/about', label: t('nav.about') },
     { to: '/safety', label: t('nav.safety') },
   ];
@@ -247,6 +250,12 @@ export function Header() {
               <Heart size={19} />
               {favorites > 0 && (
                 <span className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-clay px-1 text-[9px] font-bold text-cream">{favorites}</span>
+              )}
+            </Link>
+            <Link to="/cart" className="relative grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-sand" aria-label={t('nav.cart')}>
+              <ShoppingBag size={19} />
+              {cartCount > 0 && (
+                <span className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-clay px-1 text-[9px] font-bold text-cream">{cartCount}</span>
               )}
             </Link>
             <Link to="/account/messages" className="relative hidden h-10 w-10 place-items-center rounded-full text-ink hover:bg-sand sm:grid" aria-label={t('nav.messages')}>

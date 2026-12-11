@@ -44,20 +44,8 @@ jobs:
           npm run db:migrate
           npm run db:seed
 
-      - name: Start API to export the catalog snapshot
-        run: |
-          NODE_ENV=production PORT=8787 npm start > /tmp/souq-api.log 2>&1 &
-          for attempt in $(seq 1 45); do
-            if curl -fsS http://127.0.0.1:8787/api/health > /dev/null; then
-              echo "API ready"
-              break
-            fi
-            sleep 1
-          done
-          curl -fsS http://127.0.0.1:8787/api/health
-
-      - name: Export read-only catalog snapshot
-        run: npm run demo:export
+      - name: Export the local-first demo snapshot
+        run: npm run local:seed
 
       - name: Configure Pages
         id: pages

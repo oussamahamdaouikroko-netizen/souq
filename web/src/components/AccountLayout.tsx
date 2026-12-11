@@ -46,6 +46,7 @@ export function AccountLayout({
     { to: '/account', label: 'nav.dashboard', icon: <LayoutDashboard size={16} /> },
     { to: '/account/profile', label: 'nav.myProfile', icon: <User size={16} /> },
     { to: '/account/favorites', label: 'nav.favorites', icon: <Heart size={16} /> },
+    { to: '/cart', label: 'nav.cart', icon: <ShoppingBag size={16} /> },
     { to: '/account/purchases', label: 'nav.purchases', icon: <ShoppingBag size={16} /> },
     { to: '/account/messages', label: 'nav.messages', icon: <MessageCircle size={16} /> },
     { to: '/account/reviews', label: 'nav.reviews', icon: <Star size={16} /> },
@@ -66,11 +67,11 @@ export function AccountLayout({
   const adminLinks: { to: string; label: TranslationKey; icon: ReactNode }[] = [
     { to: '/admin', label: 'nav.adminOverview', icon: <LayoutDashboard size={16} /> },
     { to: '/admin/users', label: 'nav.adminUsers', icon: <Users size={16} /> },
-    { to: '/admin/products', label: 'nav.adminProducts', icon: <Package size={16} /> },
+    { to: '/admin/listings', label: 'nav.adminProducts', icon: <Package size={16} /> },
     { to: '/admin/categories', label: 'nav.adminCategories', icon: <Tags size={16} /> },
     { to: '/admin/reports', label: 'nav.adminReports', icon: <ShieldAlert size={16} /> },
     { to: '/admin/reviews', label: 'nav.adminReviews', icon: <Star size={16} /> },
-    { to: '/admin/transactions', label: 'nav.adminTransactions', icon: <Receipt size={16} /> },
+    { to: '/admin/orders', label: 'nav.adminTransactions', icon: <Receipt size={16} /> },
     { to: '/admin/settings', label: 'nav.adminSettings', icon: <Settings size={16} /> },
     { to: '/admin/logs', label: 'nav.adminLogs', icon: <ScrollText size={16} /> },
   ];

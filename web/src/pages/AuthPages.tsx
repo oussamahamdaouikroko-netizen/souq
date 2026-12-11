@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, BadgeCheck, Eye, EyeOff, KeyRound, Lock, Mail, S
 import { Logo } from '../components/Logo';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
-import { asset } from '../lib/asset';
+import { asset, STATIC_PREVIEW } from '../lib/asset';
 import { useToast } from '../lib/toast';
 import { api } from '../lib/api';
 import { Alert, FieldError } from '../components/ui';
@@ -43,6 +43,11 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
           </div>
           <h1 className="font-display text-2xl text-ink sm:text-3xl">{title}</h1>
           <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
+          {STATIC_PREVIEW && (
+            <div className="mt-4">
+              <Alert tone="info">{t('auth.localNotice')}</Alert>
+            </div>
+          )}
           <div className="mt-6">{children}</div>
           {footer && <div className="mt-6 border-t border-line pt-4 text-center text-xs text-muted">{footer}</div>}
         </div>

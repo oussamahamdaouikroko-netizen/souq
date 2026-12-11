@@ -111,8 +111,11 @@ web/src/
   main.tsx             providers (i18n → toast → auth → catalog), polices, styles
   components/          Header, Footer, Layout, AccountLayout, AdminLayout, ProductCard,
                        ProductBrowser, Filters, OrderCard, Guards, ui.tsx (design system)
-  lib/                 api.ts (client typé), i18n.tsx, translations.ts, auth.tsx,
-                       toast.tsx, catalog.tsx, seo.ts, useProducts.ts, image.ts
+  lib/                 api.ts (client typé, bascule locale), local/{db,auth,api}.ts
+                       (IndexedDB, PBKDF2/session, émulation API), cart.tsx, i18n.tsx,
+                       translations.ts, auth.tsx, toast.tsx, catalog.tsx, seo.ts,
+                       useProducts.ts, image.ts, asset.ts
+  components/StaticPreviewBanner.tsx  bannière honnête de la démo locale + reset
   pages/               home, catalogue, catégorie, détail, boutiques, pages statiques,
                        auth, account/*, seller/*, admin/*, LegalPages
 ```
@@ -130,5 +133,6 @@ web/src/
 ## Décisions assumées
 
 - Pas de paiement en ligne : le schéma prévoit `payment_method` (`cod`, `direct`, `baridimob`, `cib`) et `payment_status`, extensible à un vrai PSP sans migration destructive.
-- Pas d'e-mail transactionnel : l'API de mot de passe oublié renvoie `devResetUrl` uniquement en développement ; en production, brancher un fournisseur d'e-mail est une action listée dans le rapport final.
+- Pas d'e-mail transactionnel : la démo Pages affiche directement le lien de réinitialisation, et l'API renvoie `devResetUrl` en développement ; en production, brancher un fournisseur d'e-mail reste une action listée dans le rapport final.
+- **Démo GitHub Pages = couche locale** : IndexedDB + `localStorage` remplacent l'API, avec les mêmes codes HTTP et messages. Aucune donnée ne quitte le navigateur, aucune écriture n'est simulée en succès sans être réellement persistée.
 - Images optimisées côté client (canvas, 1600 px, JPEG q0.82) puis revalidées côté serveur par magic bytes.

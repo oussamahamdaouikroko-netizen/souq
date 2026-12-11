@@ -7,6 +7,7 @@ import { I18nProvider } from '../web/src/lib/i18n';
 import { AuthProvider } from '../web/src/lib/auth';
 import { ToastProvider } from '../web/src/lib/toast';
 import { CatalogProvider } from '../web/src/lib/catalog';
+import { CartProvider } from '../web/src/lib/cart';
 import type { CurrentUser } from '../web/src/lib/api';
 
 const CATEGORIES = [
@@ -185,7 +186,9 @@ function renderAt(path: string) {
           <ToastProvider>
             <AuthProvider>
               <CatalogProvider>
-                <App />
+                <CartProvider>
+                  <App />
+                </CartProvider>
               </CatalogProvider>
             </AuthProvider>
           </ToastProvider>

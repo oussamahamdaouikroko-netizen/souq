@@ -23,6 +23,7 @@ export function SellersPage() {
 
   return (
     <div className="container-page py-10">
+      <h1 className="sr-only">{t('home.sellers')}</h1>
       <SectionHeader eyebrow={t('common.verified')} title={t('home.sellers')} subtitle={t('home.sellersSub')} />
       {loading ? (
         <SkeletonCards count={6} />

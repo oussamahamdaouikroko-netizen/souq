@@ -10,6 +10,7 @@ import { I18nProvider } from './lib/i18n';
 import { ToastProvider } from './lib/toast';
 import { AuthProvider } from './lib/auth';
 import { CatalogProvider } from './lib/catalog';
+import { CartProvider } from './lib/cart';
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -18,7 +19,9 @@ createRoot(document.getElementById('root')!).render(
         <ToastProvider>
           <AuthProvider>
             <CatalogProvider>
-              <App />
+              <CartProvider>
+                <App />
+              </CartProvider>
             </CatalogProvider>
           </AuthProvider>
         </ToastProvider>
