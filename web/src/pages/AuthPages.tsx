@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, BadgeCheck, Eye, EyeOff, KeyRound, Lock, Mail, S
 import { Logo } from '../components/Logo';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
+import { asset } from '../lib/asset';
 import { useToast } from '../lib/toast';
 import { api } from '../lib/api';
 import { Alert, FieldError } from '../components/ui';
@@ -15,7 +16,7 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
     <div className="container-page py-8 md:py-12">
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-line bg-cream shadow-soft lg:grid-cols-[0.95fr_1.05fr]">
         <div className="relative hidden overflow-hidden bg-ink lg:block">
-          <img src="/media/products/p63.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
+          <img src={asset('/media/products/p63.webp')} alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/10" />
           <div className="relative flex h-full flex-col justify-between p-8 text-cream">
             <div className="[&_span]:text-cream">

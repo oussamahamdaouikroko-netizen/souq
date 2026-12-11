@@ -23,6 +23,7 @@ import {
 import clsx from 'clsx';
 import { api, ApiError, type Product, type Review } from '../lib/api';
 import { useI18n } from '../lib/i18n';
+import { asset } from '../lib/asset';
 import { useAuth } from '../lib/auth';
 import { useToast } from '../lib/toast';
 import { usePageMeta } from '../lib/seo';
@@ -246,7 +247,7 @@ export default function ProductDetailPage() {
 
   const isOwner = product.canEdit;
   const isAvailable = product.status === 'active';
-  const images = product.images.length ? product.images : [{ url: product.primaryImage ?? '/media/products/p63.webp', alt: product.title }];
+  const images = product.images.length ? product.images : [{ url: product.primaryImage ?? asset('/media/products/p63.webp'), alt: product.title }];
   const canPhone = product.contactPreference === 'phone' || product.contactPreference === 'both';
 
   return (

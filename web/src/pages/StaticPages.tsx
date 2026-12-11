@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Check, ChevronDown, Clock, Handshake, HeartHandshake, Mail, MapPin, MessageSquareQuote, PackageSearch, Phone, ShieldCheck, Sparkles, Store, Truck, Wallet } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
+import { asset } from '../lib/asset';
 import { useCatalog } from '../lib/catalog';
 import { api } from '../lib/api';
 import { useToast } from '../lib/toast';
@@ -100,7 +101,7 @@ export function AboutPage() {
         </div>
         <aside className="space-y-4">
           <div className="card overflow-hidden">
-            <img src="/media/products/p09.webp" alt="" className="h-48 w-full object-cover" loading="lazy" />
+            <img src={asset('/media/products/p09.webp')} alt="" className="h-48 w-full object-cover" loading="lazy" />
             <div className="p-5">
               <p className="font-display text-lg text-ink">Atelier Casbah</p>
               <p className="mt-1 text-xs text-muted">Alger · 20 ans de chine</p>

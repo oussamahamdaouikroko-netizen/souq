@@ -1,0 +1,84 @@
+name: Deploy SOUQ preview to GitHub Pages
+
+on:
+  push:
+    branches: [arena/fa282373-souq, main]
+    paths:
+      - 'web/**'
+      - 'server/**'
+      - 'shared/**'
+      - 'scripts/**'
+      - 'vite.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build demo database
+        run: |
+          npm run db:migrate
+          npm run db:seed
+
+      - name: Start API to export the catalog snapshot
+        run: |
+          NODE_ENV=production PORT=8787 npm start > /tmp/souq-api.log 2>&1 &
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8787/api/health > /dev/null; then
+              echo "API ready"
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8787/api/health
+
+      - name: Export read-only catalog snapshot
+        run: npm run demo:export
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build static site
+        env:
+          VITE_BASE: ${{ steps.pages.outputs.base_path }}
+        run: |
+          echo "Building with base ${VITE_BASE}"
+          npm run build:pages
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

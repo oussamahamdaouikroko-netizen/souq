@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { api, type Product, type Store } from '../lib/api';
 import { useI18n } from '../lib/i18n';
+import { asset } from '../lib/asset';
 import { useCatalog } from '../lib/catalog';
 import { useAuth } from '../lib/auth';
 import { ProductCard } from '../components/ProductCard';
@@ -64,7 +65,7 @@ export default function HomePage() {
     title: 'SOUQ.COM — Vintage, seconde main et pièces rares en Algérie',
     description:
       'Achetez et vendez des objets vintage, de seconde main et de collection en Algérie : meubles, électronique, mode, véhicules, livres et plus.',
-    image: '/media/products/p63.webp',
+    image: asset('/media/products/p63.webp'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
@@ -117,9 +118,9 @@ export default function HomePage() {
   const featuredCategories = categories.slice(0, 8);
   const themes = collectionTheme[locale as 'fr' | 'en' | 'ar'] ?? collectionTheme.fr;
   const collections = [
-    { ...themes[0], image: '/media/products/p63.webp', to: '/category/antiques' },
-    { ...themes[1], image: '/media/products/p38.webp', to: '/category/fashion' },
-    { ...themes[2], image: '/media/products/p80.webp', to: '/products?sort=popular' },
+    { ...themes[0], image: asset('/media/products/p63.webp'), to: '/category/antiques' },
+    { ...themes[1], image: asset('/media/products/p38.webp'), to: '/category/fashion' },
+    { ...themes[2], image: asset('/media/products/p80.webp'), to: '/products?sort=popular' },
   ];
 
   return (
@@ -180,7 +181,7 @@ export default function HomePage() {
 
           <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
             <div className="relative overflow-hidden rounded-t-[11rem] rounded-b-3xl border border-line bg-sand shadow-lift">
-              <img src="/media/products/p63.webp" alt="Fauteuil scandinave en teck" className="h-[22rem] w-full object-cover sm:h-[27rem] lg:h-[32rem]" />
+              <img src={asset('/media/products/p63.webp')} alt="Fauteuil scandinave en teck" className="h-[22rem] w-full object-cover sm:h-[27rem] lg:h-[32rem]" />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent p-5 pt-16">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-cream/70">Atelier Casbah · Alger</p>
                 <div className="mt-1 flex items-end justify-between gap-3">
@@ -191,7 +192,7 @@ export default function HomePage() {
             </div>
 
             <div className="absolute -start-4 bottom-24 hidden w-44 overflow-hidden rounded-2xl border border-line bg-cream p-2.5 shadow-lift sm:block lg:-start-10">
-              <img src="/media/products/p46.webp" alt="Appareil photo argentique" className="h-24 w-full rounded-xl object-cover" />
+              <img src={asset('/media/products/p46.webp')} alt="Appareil photo argentique" className="h-24 w-full rounded-xl object-cover" />
               <div className="mt-2 flex items-center justify-between">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-muted">Nikon FM2</p>
@@ -386,7 +387,7 @@ export default function HomePage() {
       {/* SELLER CTA */}
       <section className="container-page pb-4">
         <div className="relative overflow-hidden rounded-3xl bg-ink text-cream">
-          <img src="/media/products/p31.webp" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+          <img src={asset('/media/products/p31.webp')} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-25" />
           <div className="relative grid gap-6 p-7 sm:p-12 lg:grid-cols-[1.4fr_1fr] lg:items-center">
             <div>
               <p className="eyebrow text-gold">{t('nav.sellerSpace')}</p>

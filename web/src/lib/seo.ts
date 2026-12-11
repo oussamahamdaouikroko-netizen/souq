@@ -22,12 +22,27 @@ function setMeta(attr: 'name' | 'property', key: string, content: string | undef
 /** Keeps document title, description, Open Graph tags and JSON-LD in sync per page. */
 export function usePageMeta(meta: Meta) {
   useEffect(() => {
+    const absolute = (value: string) => {
+      try {
+        return new URL(value, window.location.origin + import.meta.env.BASE_URL).toString();
+      } catch {
+        return value;
+      }
+    };
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${window.location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '')}`;
     if (meta.title) document.title = meta.title.includes('SOUQ') ? meta.title : `${meta.title} · SOUQ.COM`;
     setMeta('name', 'description', meta.description);
     setMeta('property', 'og:title', meta.title);
     setMeta('property', 'og:description', meta.description);
     setMeta('property', 'og:type', meta.type ?? 'website');
-    if (meta.image) setMeta('property', 'og:image', meta.image);
+    if (meta.image) setMeta('property', 'og:image', absolute(meta.image));
+    setMeta('property', 'og:url', canonical.href);
     const id = 'souq-json-ld';
     document.getElementById(id)?.remove();
     if (meta.jsonLd) {

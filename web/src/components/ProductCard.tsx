@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, MapPin, ShieldCheck } from 'lucide-react';
 import clsx from 'clsx';
+import { asset } from '../lib/asset';
 import type { Product } from '../lib/api';
 import { api } from '../lib/api';
 import { useI18n } from '../lib/i18n';
@@ -17,7 +18,7 @@ export function ProductCard({ product, className, compact = false }: { product: 
   const [isFavorite, setFavorite] = useState(product.isFavorite);
   const [busy, setBusy] = useState(false);
 
-  const image = product.primaryImage ?? product.images[0]?.url ?? '/media/products/p63.webp';
+  const image = product.primaryImage ?? product.images[0]?.url ?? asset('/media/products/p63.webp');
 
   const toggleFavorite = async (event: React.MouseEvent) => {
     event.preventDefault();

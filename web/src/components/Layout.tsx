@@ -5,6 +5,7 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
+import { StaticPreviewBanner } from './StaticPreviewBanner';
 
 function MobileTabBar() {
   const { t } = useI18n();
@@ -51,6 +52,7 @@ function MobileTabBar() {
 export function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
+      <StaticPreviewBanner />
       <Header />
       <main className="flex-1 pb-20 md:pb-0">
         <Outlet />

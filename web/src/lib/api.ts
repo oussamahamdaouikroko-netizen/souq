@@ -1,14 +1,10 @@
 /** Typed fetch client for the SOUQ API. */
 
-export class ApiError extends Error {
-  status: number;
-  details?: unknown;
-  constructor(status: number, message: string, details?: unknown) {
-    super(message);
-    this.status = status;
-    this.details = details;
-  }
-}
+import { STATIC_PREVIEW, rewriteMediaUrls } from './asset';
+import { demoGet } from './demo-api';
+
+export { ApiError } from './api-error';
+import { ApiError } from './api-error';
 
 type Query = Record<string, string | number | boolean | undefined | null>;
 
@@ -23,7 +19,8 @@ function withQuery(path: string, query?: Query): string {
   return qs ? `${path}?${qs}` : path;
 }
 
-const API_BASE = '/api';
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+const API_BASE = `${API_ORIGIN}/api`;
 
 function withBase(path: string): string {
   if (/^https?:\/\//.test(path)) return path;
@@ -46,8 +43,15 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
     }
   }
   let response: Response;
+  if (STATIC_PREVIEW && method !== 'GET') {
+    throw new ApiError(503, 'Aperçu statique : cette action nécessite l’API SOUQ (non déployée sur GitHub Pages).');
+  }
+  let target = withQuery(withBase(path), query);
+  if (STATIC_PREVIEW && method === 'GET') {
+    return demoGet<T>(path, query ?? {});
+  }
   try {
-    response = await fetch(withQuery(withBase(path), query), init);
+    response = await fetch(target, init);
   } catch {
     throw new ApiError(0, 'Network error');
   }
@@ -64,7 +68,7 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
   if (!response.ok) {
     throw new ApiError(response.status, payload?.error ?? `Request failed (${response.status})`, payload?.details);
   }
-  return payload as T;
+  return rewriteMediaUrls(payload as T);
 }
 
 export const api = {

@@ -87,6 +87,44 @@ Aucun secret applicatif n'est requis : les sessions sont des jetons aléatoires 
 | `APP_ORIGIN` | URLs absolues du sitemap | URL finale |
 | `SESSION_DAYS` | durée de session | `30` |
 
+## Aperçu GitHub Pages (statique, sans API)
+
+Le dépôt publie automatiquement une **vitrine statique** sur GitHub Pages via `.github/workflows/pages.yml` :
+
+```text
+https://oussamahamdaouikroko-netizen.github.io/souq/
+```
+
+Ce que fait le workflow, à chaque push sur `main` (ou manuellement depuis l'onglet Actions) :
+
+1. `npm ci`, migrations et seed SQLite → base de démonstration ;
+2. démarrage de l'API locale et export du catalogue public dans `web/public/demo/catalog.json` (`npm run demo:export`) ;
+3. build Vite avec `base=/souq/` et copie de `index.html` en `404.html` (fallback SPA) ;
+4. upload de l'artefact puis déploiement Pages (`actions/deploy-pages`).
+
+Le build GitHub Pages est **en lecture seule et volontairement limité** :
+
+- les GET publics (`/products`, `/categories`, `/stores`, `/marketplace/stats`, détail d'annonce, avis) sont servis depuis l'instantané JSON ; la bannière du site indique clairement qu'il s'agit d'un aperçu de démonstration ;
+- **inscription, connexion, messagerie, commandes, favoris, publication et administration ne fonctionnent pas** : ils exigent l'API Hono + D1, que GitHub Pages ne peut pas exécuter. Toute écriture renvoie un message explicite au lieu d'échouer silencieusement ;
+- pour une version complète, déployer le Worker Cloudflare (section précédente) puis reconstruire le site avec `VITE_API_BASE_URL=https://<worker>.workers.dev` si l'on veut séparer frontend et API (CORS et cookies cross-site à configurer), ou servir le build depuis le Worker (recommandé, même origine).
+
+Regénérer l'instantané en local :
+
+```bash
+npm run db:migrate && npm run db:seed
+NODE_ENV=production PORT=8787 npm start   # terminal 1
+npm run demo:export                        # terminal 2 → web/public/demo/catalog.json
+VITE_BASE=/souq/ npm run build:pages
+```
+
+Vérifications après déploiement :
+
+```bash
+curl -I https://oussamahamdaouikroko-netizen.github.io/souq/            # 200
+curl -I https://oussamahamdaouikroko-netizen.github.io/souq/products    # 404 + 404.html (SPA)
+curl -s https://oussamahamdaouikroko-netizen.github.io/souq/demo/catalog.json | head -c 120
+```
+
 ## Domaine `souq.com`
 
 **Ne connecter le domaine que si vous en êtes propriétaire et qu'il est délégué à Cloudflare.** Étapes, une fois le domaine ajouté à Cloudflare :
@@ -99,6 +137,8 @@ Aucun secret applicatif n'est requis : les sessions sont des jetons aléatoires 
 6. Mettre à jour `web/public/robots.txt` (ligne `Sitemap:`) et les balises canonical/OG si nécessaire.
 
 Sans domaine : utiliser l'URL gratuite `https://souq.<compte>.workers.dev`. Ne pas annoncer `souq.com` comme actif tant que DNS + certificat ne sont pas vérifiés.
+
+**Constat vérifié le 10 décembre 2026 :** `souq.com` et `www.souq.com` résolvent vers `63.32.193.212` et `54.73.65.169` (AWS), pas vers GitHub Pages (`185.199.108–111.153`) ni vers un Worker de ce projet. La page blanche observée sur `souq.com` vient donc de cet hébergement tiers, hors de ce dépôt ; la seule URL réellement servie par ce projet sur GitHub est `https://oussamahamdaouikroko-netizen.github.io/souq/`.
 
 ## Vérifications post-déploiement
 

@@ -2,7 +2,7 @@
   "name": "souq",
   "version": "1.0.0",
   "private": true,
-  "description": "SOUQ.COM — Algeria's marketplace for vintage, second-hand and pre-owned goods",
+  "description": "SOUQ.COM \u2014 Algeria's marketplace for vintage, second-hand and pre-owned goods",
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n API,WEB -c yellow,cyan \"npm:dev:api\" \"npm:dev:web\"",
@@ -21,7 +21,9 @@
     "deploy:web": "npm run build && wrangler pages deploy web/dist --project-name souq-web",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium",
-    "db:export": "tsx scripts/export-seed.ts"
+    "db:export": "tsx scripts/export-seed.ts",
+    "build:pages": "vite build && node -e \"require('node:fs').copyFileSync('web/dist/index.html','web/dist/404.html')\"",
+    "demo:export": "tsx scripts/export-demo.ts"
   },
   "dependencies": {
     "@fontsource-variable/cairo": "^5.1.1",

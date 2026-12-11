@@ -108,6 +108,10 @@ wrangler.toml      déploiement Cloudflare (Workers + D1 + R2 + assets)
 
 ---
 
+## Aperçu en ligne (GitHub Pages)
+
+`https://oussamahamdaouikroko-netizen.github.io/souq/` publie un **aperçu statique en lecture seule** du catalogue de démonstration (build Vite, workflow `.github/workflows/pages.yml`). Les comptes, la messagerie, les commandes et la publication nécessitent l'API Hono + D1 et ne fonctionnent pas sur Pages : voir [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#aperçu-github-pages-statique-sans-api). Pour l'application complète, déployer le Worker Cloudflare.
+
 ## Déploiement
 
 La procédure complète (Cloudflare gratuit, D1, R2, domaine `souq.com`) est dans [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Le déploiement Cloudflare n'a pas été exécuté dans cet environnement : aucun identifiant Cloudflare n'y est disponible. Le code, la configuration et les migrations sont prêts ; les commandes exactes et les actions manuelles requises y sont documentées.

@@ -3,6 +3,7 @@ import { ImagePlus, Loader2, Save, Store as StoreIcon } from 'lucide-react';
 import { api, type Store } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useI18n } from '../../lib/i18n';
+import { asset } from '../../lib/asset';
 import { useToast } from '../../lib/toast';
 import { compressImage } from '../../lib/image';
 import { AccountLayout } from '../../components/AccountLayout';
@@ -147,7 +148,7 @@ export default function StoreSettingsPage() {
               {store?.coverUrl ? (
                 <img src={store.coverUrl} alt="" className="h-full w-full object-cover opacity-80" />
               ) : (
-                <img src="/media/products/p12.webp" alt="" className="h-full w-full object-cover opacity-40" />
+                <img src={asset('/media/products/p12.webp')} alt="" className="h-full w-full object-cover opacity-40" />
               )}
               <button
                 type="button"
