@@ -44,7 +44,8 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
   }
   if (STATIC_PREVIEW) {
     // GitHub Pages build: every route is served by the IndexedDB demo backend.
-    return localRequest<T>(method, path, query ?? {}, body);
+    const localPayload = await localRequest<T>(method, path, query ?? {}, body);
+    return rewriteMediaUrls(localPayload);
   }
   const target = withQuery(withBase(path), query);
   let response: Response;
